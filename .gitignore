@@ -1,0 +1,8 @@
+# Không đẩy file báo cáo Word và file tạm Office
+*.docx
+~$*.docx
+
+# File hệ thống
+.DS_Store
+Thumbs.db
+desktop.ini

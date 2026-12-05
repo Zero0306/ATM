@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ngân hàng XYZ Demo — Mô phỏng Máy ATM</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Đầu trang: Logo chữ SVG đơn giản & tên Ngân hàng XYZ Demo -->
+  <header class="bank-topbar">
+    <div class="bank-topbar-inner">
+      <div class="bank-brand">
+        <svg class="bank-logo-svg" viewBox="0 0 64 40" width="64" height="40" role="img" aria-label="Logo Ngân hàng XYZ Demo">
+          <rect x="1" y="1" width="62" height="38" rx="8" fill="#4CAF7D"/>
+          <rect x="1" y="32" width="62" height="7" rx="3" fill="#F5B301"/>
+          <text x="32" y="24" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF" letter-spacing="1.5">XYZ</text>
+        </svg>
+        <div>
+          <h1 class="bank-title">Ngân hàng XYZ Demo</h1>
+          <p class="bank-subtitle">Phần mềm mô phỏng máy rút tiền tự động ATM — Đồ án môn học</p>
+        </div>
+      </div>
+
+      <div class="bank-meta">
+        <span class="machine-code">Mã máy: ATM-XYZ-01</span>
+        <span id="live-clock" class="live-clock" aria-live="off">--:--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-layout">
+    <!-- CỘT TRÁI: KHUNG MÁY ATM TỐI GIẢN MÀU XÁM -->
+    <section class="atm-machine-panel" aria-label="Máy rút tiền tự động ATM">
+      <div class="atm-frame">
+        <div class="atm-frame-header">
+          <span class="atm-frame-brand">NGÂN HÀNG XYZ DEMO</span>
+          <span class="atm-frame-tag">MÁY RÚT TIỀN TỰ ĐỘNG</span>
+        </div>
+
+        <!-- 1. MÀN HÌNH LCD Ở TRÊN (CHỮ TRẮNG TRÊN NỀN XANH ĐEN) -->
+        <div class="atm-lcd">
+          <div class="lcd-topbar">
+            <span class="lcd-greeting">Chào mừng Quý khách!</span>
+            <span id="lcd-stage-badge" class="lcd-stage-badge">Chào mừng</span>
+          </div>
+
+          <p class="lcd-prompt">
+            Nhập số tiền cần rút (bội số của <strong>10.000đ</strong>) hoặc chọn nhanh bên dưới:
+          </p>
+
+          <!-- Ô hiển thị & nhập số tiền -->
+          <div class="lcd-amount-box">
+            <label for="withdraw-amount-input" class="lcd-amount-label">Số tiền đang nhập</label>
+            <div class="lcd-input-row">
+              <input
+                type="text"
+                id="withdraw-amount-input"
+                class="lcd-amount-input"
+                placeholder="0"
+                autocomplete="off"
+                aria-label="Số tiền cần rút"
+              >
+              <span class="lcd-currency">VNĐ</span>
+            </div>
+            <div class="lcd-preview-row">
+              <span>Giá trị hiển thị:</span>
+              <strong id="formatted-amount-preview" class="lcd-preview-value">0đ</strong>
+            </div>
+          </div>
+
+          <!-- Nút rút nhanh (chỉ điền số tiền, chưa rút) -->
+          <div class="quick-amounts-section">
+            <span class="quick-label">Chọn nhanh mệnh giá:</span>
+            <div class="quick-amounts-grid" role="group" aria-label="Nút rút nhanh">
+              <button type="button" class="quick-btn" data-amount="100000">100.000đ</button>
+              <button type="button" class="quick-btn" data-amount="200000">200.000đ</button>
+              <button type="button" class="quick-btn" data-amount="500000">500.000đ</button>
+              <button type="button" class="quick-btn" data-amount="1000000">1.000.000đ</button>
+              <button type="button" class="quick-btn" data-amount="2000000">2.000.000đ</button>
+            </div>
+          </div>
+
+          <!-- Khu vực hiển thị trạng thái LCD: Chào mừng / Nhập tiền / Đang xử lý / Kết quả -->
+          <div id="atm-status-box" class="lcd-status status-idle" role="status" aria-live="polite">
+            <div class="status-title">Trạng thái: Sẵn sàng giao dịch</div>
+            <div class="status-detail">
+              Nhấn nút RÚT TIỀN hoặc phím ENTER sau khi nhập số tiền.
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. CỤM BÀN PHÍM SỐ + KHE THẺ (HÌNH MINH HỌA) -->
+        <div class="atm-console">
+          <div class="keypad-wrapper">
+            <div class="keypad-grid" role="group" aria-label="Bàn phím số ATM">
+              <button type="button" class="key-btn" data-key="1">1</button>
+              <button type="button" class="key-btn" data-key="2">2</button>
+              <button type="button" class="key-btn" data-key="3">3</button>
+              <button type="button" class="key-btn" data-key="4">4</button>
+              <button type="button" class="key-btn" data-key="5">5</button>
+              <button type="button" class="key-btn" data-key="6">6</button>
+              <button type="button" class="key-btn" data-key="7">7</button>
+              <button type="button" class="key-btn" data-key="8">8</button>
+              <button type="button" class="key-btn" data-key="9">9</button>
+              <button type="button" class="key-btn key-clear" id="btn-clear">CLEAR</button>
+              <button type="button" class="key-btn" data-key="0">0</button>
+              <button type="button" class="key-btn key-enter" id="btn-enter">ENTER</button>
+            </div>
+          </div>
+
+          <div class="console-right">
+            <!-- Khe thẻ (hình minh họa phần cứng ATM) -->
+            <div class="card-slot-illustration" aria-label="Khe thẻ minh họa">
+              <div class="card-slot-header">
+                <span class="card-slot-title">KHE THẺ (MINH HỌA)</span>
+                <span class="card-slot-led" aria-hidden="true"></span>
+              </div>
+              <div class="card-slot-mouth" aria-hidden="true">
+                <div class="card-slot-slit"></div>
+              </div>
+              <div class="card-slot-caption">Khe nhận thẻ ATM</div>
+            </div>
+
+            <button type="button" id="btn-withdraw" class="btn-withdraw">
+              RÚT TIỀN
+            </button>
+
+            <p class="keyboard-hint">
+              Bàn phím máy tính: <code>0-9</code>, <code>Backspace</code>, <code>Esc</code> (Xóa), <code>Enter</code> (Rút tiền).
+            </p>
+          </div>
+        </div>
+
+        <!-- 3. KHE NHẢ TIỀN Ở DƯỚI -->
+        <div class="cash-dispenser-section">
+          <div class="dispenser-header">
+            <span class="dispenser-title">KHAY XUẤT TIỀN</span>
+            <span id="dispenser-led" class="dispenser-led">CHỜ LỆNH</span>
+          </div>
+          <div class="dispenser-slot-opening" aria-hidden="true">
+            <div class="dispenser-slot-bar"></div>
+          </div>
+          <div id="cash-dispenser-tray" class="cash-tray empty" aria-live="polite">
+            <p class="tray-empty-msg">Chưa có tiền được xuất ra tại khay.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CỘT PHẢI: QUẢN LÝ KHO TIỀN & KIỂM THỬ -->
+    <div class="backoffice-column">
+      <!-- BẢNG QUẢN LÝ KHO TIỀN -->
+      <section class="panel-card" aria-label="Bảng quản lý kho tiền">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">QUẢN LÝ KHO TIỀN</h2>
+            <p class="panel-subtitle">Theo dõi 6 mệnh giá tồn quỹ và nạp thêm tiền vào từng khay</p>
+          </div>
+          <button type="button" id="btn-reset-vault" class="btn-reset">
+            KHÔI PHỤC MẶC ĐỊNH (RESET)
+          </button>
+        </div>
+
+        <div class="vault-summary-cards">
+          <div class="summary-box summary-primary">
+            <span class="summary-label">Tổng tiền tồn quỹ</span>
+            <strong id="vault-total-money" class="summary-value">44.000.000đ</strong>
+          </div>
+          <div class="summary-box">
+            <span class="summary-label">Tổng số tờ trong kho</span>
+            <strong id="vault-total-notes" class="summary-value">300 tờ</strong>
+          </div>
+        </div>
+
+        <div id="vault-status-message" class="vault-feedback hidden" role="status" aria-live="polite"></div>
+
+        <div class="table-responsive">
+          <table class="vault-table">
+            <thead>
+              <tr>
+                <th>Mệnh giá</th>
+                <th>Số tờ</th>
+                <th>Thành tiền</th>
+                <th>Nạp tiền vào khay</th>
+              </tr>
+            </thead>
+            <tbody id="vault-table-body">
+              <!-- Kết xuất động bởi js/ui.js -->
+            </tbody>
+            <tfoot>
+              <tr class="vault-total-row">
+                <td><strong>Tổng tiền tồn quỹ</strong></td>
+                <td><strong id="vault-foot-notes">300 tờ</strong></td>
+                <td><strong id="vault-foot-money">44.000.000đ</strong></td>
+                <td class="foot-note">Cập nhật trực tiếp trên bộ nhớ</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- BẢNG KIỂM THỬ 5 KỊCH BẢN -->
+      <section class="panel-card" aria-label="Kiểm thử giải thuật">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">KIỂM THỬ GIẢI THUẬT (5 KỊCH BẢN)</h2>
+            <p class="panel-subtitle">Thực thi trực tiếp hàm giải thuật dùng chung và ghi kết quả ra Console</p>
+          </div>
+          <div class="test-actions-group">
+            <button type="button" id="btn-preset-800k" class="btn-preset" title="Thiết lập tổng kho 800.000đ để thử kịch bản vượt tồn quỹ">
+              Kho mẫu 800k
+            </button>
+            <button type="button" id="btn-preset-110k" class="btn-preset" title="Thiết lập kho 50k=1, 20k=3 (110.000đ) để thử bẫy biên">
+              Kho mẫu 110k
+            </button>
+            <button type="button" id="btn-run-tests" class="btn-test">
+              CHẠY KIỂM THỬ
+            </button>
+          </div>
+        </div>
+
+        <div id="test-summary-banner" class="test-summary hidden"></div>
+
+        <div class="table-responsive">
+          <table class="test-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Kịch bản</th>
+                <th>Kết quả thực tế</th>
+                <th>Đánh giá</th>
+              </tr>
+            </thead>
+            <tbody id="test-results-body">
+              <tr>
+                <td colspan="4" class="test-placeholder">
+                  Nhấn <strong>CHẠY KIỂM THỬ</strong> để chạy đủ 5 kịch bản (hoặc gọi <code>runATMTests()</code> trong Console).
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/algorithm.js"></script>
+  <script src="js/vault.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/tests.js"></script>
+</body>
+</html>
