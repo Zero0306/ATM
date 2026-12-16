@@ -1,60 +1,90 @@
 'use strict';
 
 /**
- * Bộ kiểm thử 5 kịch bản chuẩn theo báo cáo đồ án.
- * Sử dụng trực tiếp hàm executeGreedyWithdrawal dùng chung từ js/algorithm.js.
+ * Bộ kiểm thử 5 kịch bản chuẩn theo báo cáo Đồ án 1.
+ * Sử dụng trực tiếp hàm giải thuật dùng chung rut_tien_tham_lam từ js/algorithm.js.
  */
 (function () {
-  function makeVault(countsByValue) {
-    const order = [500000, 200000, 100000, 50000, 20000, 10000];
-    return order.map((value) => ({
-      value,
-      count: Object.prototype.hasOwnProperty.call(countsByValue, value) ? countsByValue[value] : 50,
-      image: getDenominationImage(value)
+  /**
+   * Tạo kho tiền thử nghiệm theo số lượng tờ chỉ định cho từng mệnh giá.
+   * @param {Record<number, number>} so_to_theo_menh_gia
+   * @returns {Array<{menh_gia: number, so_to: number, anh: string}>}
+   */
+  function tao_kho_thu_nghiem(so_to_theo_menh_gia) {
+    const thu_tu_menh_gia = [500000, 200000, 100000, 50000, 20000, 10000];
+    return thu_tu_menh_gia.map((menh_gia) => ({
+      menh_gia: menh_gia,
+      so_to: Object.prototype.hasOwnProperty.call(so_to_theo_menh_gia, menh_gia)
+        ? so_to_theo_menh_gia[menh_gia]
+        : 50,
+      anh: lay_anh_menh_gia(menh_gia)
     }));
   }
 
-  function formatBreakdown(dispenseResult) {
-    if (!dispenseResult || dispenseResult.length === 0) {
+  /**
+   * Định dạng danh sách tờ tiền xuất ra thành chuỗi dễ đọc.
+   * @param {Array<{menh_gia: number, so_to_xuat: number}>} ket_qua_xuat_tien
+   * @returns {string}
+   */
+  function dinh_dang_chi_tiet_xuat(ket_qua_xuat_tien) {
+    if (!ket_qua_xuat_tien || ket_qua_xuat_tien.length === 0) {
       return 'Không xuất tiền';
     }
-    return dispenseResult.map((d) => `${d.dispensedCount}×${formatVND(d.value)}`).join(', ');
+    return ket_qua_xuat_tien
+      .map((muc) => `${muc.so_to_xuat}×${dinh_dang_tien_vnd(muc.menh_gia)}`)
+      .join(', ');
   }
 
-  function hasExpectedNotes(dispenseResult, expectedMap) {
-    const actualMap = {};
-    dispenseResult.forEach((d) => {
-      actualMap[d.value] = d.dispensedCount;
+  /**
+   * Đối chiếu số lượng tờ tiền xuất ra theo từng mệnh giá với kết quả kỳ vọng.
+   * @param {Array<{menh_gia: number, so_to_xuat: number}>} ket_qua_xuat_tien
+   * @param {Record<number, number>} ky_vong_theo_menh_gia
+   * @returns {boolean}
+   */
+  function khop_so_to_ky_vong(ket_qua_xuat_tien, ky_vong_theo_menh_gia) {
+    const thuc_te = {};
+    ket_qua_xuat_tien.forEach((muc) => {
+      thuc_te[muc.menh_gia] = muc.so_to_xuat;
     });
-    const expectedKeys = Object.keys(expectedMap);
-    if (Object.keys(actualMap).length !== expectedKeys.length) {
+    const danh_sach_khoa = Object.keys(ky_vong_theo_menh_gia);
+    if (Object.keys(thuc_te).length !== danh_sach_khoa.length) {
       return false;
     }
-    return expectedKeys.every((key) => actualMap[key] === expectedMap[key]);
+    return danh_sach_khoa.every((khoa) => thuc_te[khoa] === ky_vong_theo_menh_gia[khoa]);
   }
 
-  function vaultsEqual(v1, v2) {
-    if (v1.length !== v2.length) {
+  /**
+   * Kiểm tra hai trạng thái kho tiền có giống nhau hoàn toàn hay không (xác minh hoàn tác kho).
+   * @param {Array<{menh_gia: number, so_to: number}>} kho_1
+   * @param {Array<{menh_gia: number, so_to: number}>} kho_2
+   * @returns {boolean}
+   */
+  function hai_kho_bang_nhau(kho_1, kho_2) {
+    if (kho_1.length !== kho_2.length) {
       return false;
     }
-    for (let i = 0; i < v1.length; i++) {
-      if (v1[i].value !== v2[i].value || v1[i].count !== v2[i].count) {
+    for (let i = 0; i < kho_1.length; i++) {
+      if (kho_1[i].menh_gia !== kho_2[i].menh_gia || kho_1[i].so_to !== kho_2[i].so_to) {
         return false;
       }
     }
     return true;
   }
 
-  function runATMTests() {
-    const results = [];
+  /**
+   * Thực thi toàn bộ 5 kịch bản kiểm thử và xuất kết quả ra Console lẫn giao diện.
+   * @returns {{so_kich_ban_dat: number, tong_so_kich_ban: number, danh_sach_ket_qua: Array}}
+   */
+  function chay_kiem_thu_atm() {
+    const danh_sach_ket_qua = [];
 
-    // Kịch bản 1: Kho mặc định, rút 1.880.000
+    // Kịch bản 1: Kho mặc định (44.000.000đ), rút 1.880.000đ -> xuất 8 tờ
     {
-      const vault1 = createDefaultVault();
-      const beforeTotal = calculateTotalVaultMoney(vault1);
-      const res1 = executeGreedyWithdrawal(1880000, vault1);
-      const afterTotal = calculateTotalVaultMoney(res1.updatedVault);
-      const expectedNotes = {
+      const kho_1 = tao_kho_tien_mac_dinh();
+      const tong_truoc = tinh_tong_tien_kho(kho_1);
+      const ket_qua_1 = rut_tien_tham_lam(1880000, kho_1);
+      const tong_sau = tinh_tong_tien_kho(ket_qua_1.kho_tien_cap_nhat);
+      const ky_vong_1 = {
         500000: 3,
         200000: 1,
         100000: 1,
@@ -62,62 +92,62 @@
         20000: 1,
         10000: 1
       };
-      const passed =
-        res1.success === true &&
-        res1.totalNotes === 8 &&
-        hasExpectedNotes(res1.dispenseResult, expectedNotes) &&
-        beforeTotal - afterTotal === 1880000;
+      const dat =
+        ket_qua_1.thanh_cong === true &&
+        ket_qua_1.tong_so_to === 8 &&
+        khop_so_to_ky_vong(ket_qua_1.ket_qua_xuat_tien, ky_vong_1) &&
+        tong_truoc - tong_sau === 1880000;
 
-      results.push({
-        id: 1,
-        name: 'Kho mặc định, rút 1.880.000đ',
-        passed,
-        actualSummary: `${res1.totalNotes} tờ (${formatBreakdown(res1.dispenseResult)}); Tồn quỹ còn ${formatVND(afterTotal)}`
+      danh_sach_ket_qua.push({
+        ma: 1,
+        ten_kich_ban: 'Kho mặc định, rút 1.880.000đ',
+        dat: dat,
+        tom_tat_thuc_te: `${ket_qua_1.tong_so_to} tờ (${dinh_dang_chi_tiet_xuat(ket_qua_1.ket_qua_xuat_tien)}); Tồn quỹ còn ${dinh_dang_tien_vnd(tong_sau)}`
       });
     }
 
-    // Kịch bản 2: 500k=0, 200k=1, 100k=10, các loại khác 50. Rút 700.000
+    // Kịch bản 2: Cạn mệnh giá 500k (200k=1, 100k=10), rút 700.000đ -> 1×200k + 5×100k = 6 tờ
     {
-      const vault2 = makeVault({ 500000: 0, 200000: 1, 100000: 10 });
-      const res2 = executeGreedyWithdrawal(700000, vault2);
-      const expectedNotes = { 200000: 1, 100000: 5 };
-      const passed =
-        res2.success === true &&
-        res2.totalNotes === 6 &&
-        hasExpectedNotes(res2.dispenseResult, expectedNotes);
+      const kho_2 = tao_kho_thu_nghiem({ 500000: 0, 200000: 1, 100000: 10 });
+      const ket_qua_2 = rut_tien_tham_lam(700000, kho_2);
+      const ky_vong_2 = { 200000: 1, 100000: 5 };
+      const dat =
+        ket_qua_2.thanh_cong === true &&
+        ket_qua_2.tong_so_to === 6 &&
+        khop_so_to_ky_vong(ket_qua_2.ket_qua_xuat_tien, ky_vong_2);
 
-      results.push({
-        id: 2,
-        name: 'Cạn 500k (200k=1, 100k=10), rút 700.000đ',
-        passed,
-        actualSummary: `${res2.totalNotes} tờ (${formatBreakdown(res2.dispenseResult)})`
+      danh_sach_ket_qua.push({
+        ma: 2,
+        ten_kich_ban: 'Cạn 500k (200k=1, 100k=10), rút 700.000đ',
+        dat: dat,
+        tom_tat_thuc_te: `${ket_qua_2.tong_so_to} tờ (${dinh_dang_chi_tiet_xuat(ket_qua_2.ket_qua_xuat_tien)})`
       });
     }
 
-    // Kịch bản 3: Rút 125.000 hoặc -50.000 -> Lỗi 1, kho không đổi
+    // Kịch bản 3: Số tiền rút không hợp lệ (125.000đ hoặc -50.000đ) -> Lỗi 1, giữ nguyên kho
     {
-      const vault3 = createDefaultVault();
-      const res3a = executeGreedyWithdrawal(125000, vault3);
-      const res3b = executeGreedyWithdrawal(-50000, vault3);
-      const passed =
-        res3a.success === false &&
-        res3a.message === ATM_MESSAGES.ERR_INVALID_AMOUNT &&
-        vaultsEqual(vault3, res3a.updatedVault) &&
-        res3b.success === false &&
-        res3b.message === ATM_MESSAGES.ERR_INVALID_AMOUNT &&
-        vaultsEqual(vault3, res3b.updatedVault);
+      const kho_3 = tao_kho_tien_mac_dinh();
+      const ket_qua_3a = rut_tien_tham_lam(125000, kho_3);
+      const ket_qua_3b = rut_tien_tham_lam(-50000, kho_3);
+      const dat =
+        ket_qua_3a.thanh_cong === false &&
+        ket_qua_3a.thong_bao === THONG_BAO_ATM.LOI_SO_TIEN_KHONG_HOP_LE &&
+        hai_kho_bang_nhau(kho_3, ket_qua_3a.kho_tien_cap_nhat) &&
+        ket_qua_3b.thanh_cong === false &&
+        ket_qua_3b.thong_bao === THONG_BAO_ATM.LOI_SO_TIEN_KHONG_HOP_LE &&
+        hai_kho_bang_nhau(kho_3, ket_qua_3b.kho_tien_cap_nhat);
 
-      results.push({
-        id: 3,
-        name: 'Số tiền không hợp lệ (125.000đ & -50.000đ)',
-        passed,
-        actualSummary: `${res3a.message} (Kho giữ nguyên ${formatVND(calculateTotalVaultMoney(res3a.updatedVault))})`
+      danh_sach_ket_qua.push({
+        ma: 3,
+        ten_kich_ban: 'Số tiền không hợp lệ (125.000đ & -50.000đ)',
+        dat: dat,
+        tom_tat_thuc_te: `${ket_qua_3a.thong_bao} (Kho giữ nguyên ${dinh_dang_tien_vnd(tinh_tong_tien_kho(ket_qua_3a.kho_tien_cap_nhat))})`
       });
     }
 
-    // Kịch bản 4: Tổng kho 800.000, rút 1.000.000 -> Lỗi 2
+    // Kịch bản 4: Tổng kho còn 800.000đ, rút 1.000.000đ -> Lỗi 2, giữ nguyên kho
     {
-      const vault4 = makeVault({
+      const kho_4 = tao_kho_thu_nghiem({
         500000: 1,
         200000: 1,
         100000: 1,
@@ -125,25 +155,25 @@
         20000: 0,
         10000: 0
       });
-      const res4 = executeGreedyWithdrawal(1000000, vault4);
-      const afterTotal = calculateTotalVaultMoney(res4.updatedVault);
-      const passed =
-        res4.success === false &&
-        res4.message === ATM_MESSAGES.ERR_INSUFFICIENT_FUNDS &&
-        afterTotal === 800000 &&
-        vaultsEqual(vault4, res4.updatedVault);
+      const ket_qua_4 = rut_tien_tham_lam(1000000, kho_4);
+      const tong_sau_4 = tinh_tong_tien_kho(ket_qua_4.kho_tien_cap_nhat);
+      const dat =
+        ket_qua_4.thanh_cong === false &&
+        ket_qua_4.thong_bao === THONG_BAO_ATM.LOI_KHONG_DU_TIEN &&
+        tong_sau_4 === 800000 &&
+        hai_kho_bang_nhau(kho_4, ket_qua_4.kho_tien_cap_nhat);
 
-      results.push({
-        id: 4,
-        name: 'Tổng kho 800.000đ, rút 1.000.000đ',
-        passed,
-        actualSummary: `${res4.message} (Kho giữ nguyên ${formatVND(afterTotal)})`
+      danh_sach_ket_qua.push({
+        ma: 4,
+        ten_kich_ban: 'Tổng kho 800.000đ, rút 1.000.000đ',
+        dat: dat,
+        tom_tat_thuc_te: `${ket_qua_4.thong_bao} (Kho giữ nguyên ${dinh_dang_tien_vnd(tong_sau_4)})`
       });
     }
 
-    // Kịch bản 5: Kho 50k=1, 20k=3, các loại khác 0 (tổng 110.000). Rút 60.000 -> Lỗi 3
+    // Kịch bản 5: Bẫy tối ưu cục bộ (50k=1, 20k=3, tổng 110.000đ), rút 60.000đ -> Lỗi 3, giữ nguyên 110.000đ
     {
-      const vault5 = makeVault({
+      const kho_5 = tao_kho_thu_nghiem({
         500000: 0,
         200000: 0,
         100000: 0,
@@ -151,37 +181,37 @@
         20000: 3,
         10000: 0
       });
-      const res5 = executeGreedyWithdrawal(60000, vault5);
-      const afterTotal = calculateTotalVaultMoney(res5.updatedVault);
-      const passed =
-        res5.success === false &&
-        res5.message === ATM_MESSAGES.ERR_DENOMINATION_TRAP &&
-        afterTotal === 110000 &&
-        vaultsEqual(vault5, res5.updatedVault);
+      const ket_qua_5 = rut_tien_tham_lam(60000, kho_5);
+      const tong_sau_5 = tinh_tong_tien_kho(ket_qua_5.kho_tien_cap_nhat);
+      const dat =
+        ket_qua_5.thanh_cong === false &&
+        ket_qua_5.thong_bao === THONG_BAO_ATM.LOI_BAY_TOI_UU_CUC_BO &&
+        tong_sau_5 === 110000 &&
+        hai_kho_bang_nhau(kho_5, ket_qua_5.kho_tien_cap_nhat);
 
-      results.push({
-        id: 5,
-        name: 'Bẫy tối ưu cục bộ (50k=1, 20k=3), rút 60.000đ',
-        passed,
-        actualSummary: `${res5.message} (Kho vẫn còn ${formatVND(afterTotal)})`
+      danh_sach_ket_qua.push({
+        ma: 5,
+        ten_kich_ban: 'Bẫy tối ưu cục bộ (50k=1, 20k=3), rút 60.000đ',
+        dat: dat,
+        tom_tat_thuc_te: `${ket_qua_5.thong_bao} (Kho vẫn còn ${dinh_dang_tien_vnd(tong_sau_5)})`
       });
     }
 
-    const passedCount = results.filter((r) => r.passed).length;
+    const so_kich_ban_dat = danh_sach_ket_qua.filter((muc) => muc.dat).length;
 
     console.group('=== KIỂM THỬ ATM NGÂN HÀNG XYZ DEMO (5 KỊCH BẢN) ===');
-    results.forEach((r) => {
-      console.log(`[${r.passed ? 'ĐẠT' : 'LỖI'}] Kịch bản ${r.id}: ${r.name} -> ${r.actualSummary}`);
+    danh_sach_ket_qua.forEach((muc) => {
+      console.log(`[${muc.dat ? 'ĐẠT' : 'LỖI'}] Kịch bản ${muc.ma}: ${muc.ten_kich_ban} -> ${muc.tom_tat_thuc_te}`);
     });
-    console.log(`Tổng kết: ${passedCount}/${results.length} kịch bản ĐẠT`);
+    console.log(`Tổng kết: ${so_kich_ban_dat}/${danh_sach_ket_qua.length} kịch bản ĐẠT`);
     console.groupEnd();
 
     return {
-      passedCount,
-      totalCount: results.length,
-      results
+      so_kich_ban_dat: so_kich_ban_dat,
+      tong_so_kich_ban: danh_sach_ket_qua.length,
+      danh_sach_ket_qua: danh_sach_ket_qua
     };
   }
 
-  window.runATMTests = runATMTests;
+  window.chay_kiem_thu_atm = chay_kiem_thu_atm;
 })();

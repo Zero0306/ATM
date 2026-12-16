@@ -9,7 +9,7 @@
 - `js/vault.js` — Quản lý trạng thái kho tiền trong bộ nhớ (RAM) và xử lý nạp/rút/reset
 - `js/ui.js` — Điều khiển tương tác DOM, bàn phím số, bàn phím máy tính và khay tiền
 - `js/tests.js` — Bộ kiểm thử 5 kịch bản chuẩn theo báo cáo đồ án
-- `images/` — 6 hình ảnh tờ tiền polymer VNĐ vẽ bằng SVG (`500k.svg` đến `10k.svg`)
+- `images/` — 6 hình ảnh tờ tiền Polymer Việt Nam (`500k.png`, `200k.png`, `100k.png`, `50k.png`, `20k.png`, `10k.png`)
 
 ## Cách mở và chạy chương trình
 1. Mở trực tiếp tệp `index.html` bằng trình duyệt web bất kỳ (Google Chrome, Microsoft Edge, Firefox...) thông qua giao thức `file://` (nhấp đúp chuột vào `index.html`).
@@ -18,4 +18,4 @@
 
 ## Cách chạy kiểm thử (5 kịch bản)
 - **Cách 1 (Trên giao diện):** Nhấn nút **CHẠY KIỂM THỬ** ở khung *KIỂM THỬ GIẢI THUẬT (5 KỊCH BẢN)* để xem kết quả `ĐẠT` / `KHÔNG ĐẠT` cho từng kịch bản.
-- **Cách 2 (Qua Console):** Mở Developer Tools (`F12` → tab **Console**) và gọi `runATMTests()` để xem log chi tiết cả 5 kịch bản.
+- **Cách 2 (Qua Console):** Mở Developer Tools (`F12` → tab **Console**) và gọi `chay_kiem_thu_atm()` để xem log chi tiết cả 5 kịch bản.

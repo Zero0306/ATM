@@ -4,172 +4,175 @@
  * Cấu hình kho tiền mặc định: 6 mệnh giá giảm dần, mỗi loại 50 tờ (tổng 44.000.000đ).
  * Dữ liệu chỉ lưu trong bộ nhớ RAM (không dùng localStorage hay IndexedDB).
  */
-const DEFAULT_NOTE_COUNT = 50;
+const SO_TO_MAC_DINH = 50;
 
-const DENOMINATION_CONFIG = Object.freeze([
-  { value: 500000, image: 'images/500k.svg' },
-  { value: 200000, image: 'images/200k.svg' },
-  { value: 100000, image: 'images/100k.svg' },
-  { value: 50000, image: 'images/50k.svg' },
-  { value: 20000, image: 'images/20k.svg' },
-  { value: 10000, image: 'images/10k.svg' }
+const CAU_HINH_MENH_GIA = Object.freeze([
+  { menh_gia: 500000, anh: 'images/500k.png' },
+  { menh_gia: 200000, anh: 'images/200k.png' },
+  { menh_gia: 100000, anh: 'images/100k.png' },
+  { menh_gia: 50000,  anh: 'images/50k.png'  },
+  { menh_gia: 20000,  anh: 'images/20k.png'  },
+  { menh_gia: 10000,  anh: 'images/10k.png'  }
 ]);
 
 /**
- * Khởi tạo mảng kho tiền mặc định.
- * @returns {Array<{value: number, count: number, image: string}>}
+ * Khởi tạo mảng kho tiền mặc định với 50 tờ cho mỗi mệnh giá.
+ * @returns {Array<{menh_gia: number, so_to: number, anh: string}>}
  */
-function createDefaultVault() {
-  return DENOMINATION_CONFIG.map((item) => ({
-    value: item.value,
-    count: DEFAULT_NOTE_COUNT,
-    image: item.image
+function tao_kho_tien_mac_dinh() {
+  return CAU_HINH_MENH_GIA.map((muc) => ({
+    menh_gia: muc.menh_gia,
+    so_to: SO_TO_MAC_DINH,
+    anh: muc.anh
   }));
 }
 
-let atmVault = createDefaultVault();
-let transactionHistory = [];
+let kho_tien_atm = tao_kho_tien_mac_dinh();
+let lich_su_giao_dich = [];
 
 /**
- * Lấy đường dẫn hình ảnh SVG theo mệnh giá.
- * @param {number} value
+ * Lấy đường dẫn hình ảnh PNG theo giá trị mệnh giá.
+ * @param {number} menh_gia
  * @returns {string}
  */
-function getDenominationImage(value) {
-  const found = DENOMINATION_CONFIG.find((item) => item.value === value);
-  return found ? found.image : '';
+function lay_anh_menh_gia(menh_gia) {
+  const tim_thay = CAU_HINH_MENH_GIA.find((muc) => muc.menh_gia === menh_gia);
+  return tim_thay ? tim_thay.anh : '';
 }
 
 /**
- * Lấy bản sao trạng thái kho tiền hiện tại cùng tổng tiền và tổng số tờ.
+ * Lấy trạng thái kho tiền hiện tại gồm danh sách từng khay, tổng tiền và tổng số tờ.
  * @returns {{
- *   slots: Array<{value: number, count: number, image: string, subtotal: number}>,
- *   totalMoney: number,
- *   totalNotes: number
+ *   danh_sach_khay: Array<{menh_gia: number, so_to: number, anh: string, thanh_tien: number}>,
+ *   tong_tien: number,
+ *   tong_so_to: number
  * }}
  */
-function getVaultState() {
-  const slots = atmVault.map((slot) => ({
-    value: slot.value,
-    count: slot.count,
-    image: slot.image,
-    subtotal: slot.value * slot.count
+function lay_trang_thai_kho() {
+  const danh_sach_khay = kho_tien_atm.map((ngan_tien) => ({
+    menh_gia: ngan_tien.menh_gia,
+    so_to: ngan_tien.so_to,
+    anh: ngan_tien.anh,
+    thanh_tien: ngan_tien.menh_gia * ngan_tien.so_to
   }));
 
-  const totalMoney = calculateTotalVaultMoney(atmVault);
-  const totalNotes = atmVault.reduce((sum, slot) => sum + slot.count, 0);
+  const tong_tien = tinh_tong_tien_kho(kho_tien_atm);
+  const tong_so_to = kho_tien_atm.reduce((tong, ngan_tien) => tong + ngan_tien.so_to, 0);
 
   return {
-    slots,
-    totalMoney,
-    totalNotes
+    danh_sach_khay: danh_sach_khay,
+    tong_tien: tong_tien,
+    tong_so_to: tong_so_to
   };
 }
 
 /**
- * Thực hiện giao dịch rút tiền thông qua hàm giải thuật dùng chung.
- * Chỉ cập nhật atmVault chính thức khi giao dịch thành công (R == 0).
- * @param {number} amount
- * @returns {ReturnType<typeof executeGreedyWithdrawal>}
+ * Thực hiện giao dịch rút tiền thông qua hàm giải thuật dùng chung rut_tien_tham_lam.
+ * Chỉ cập nhật kho tiền chính thức khi giao dịch thành công (tien_con_lai === 0).
+ * @param {number} so_tien
+ * @returns {ReturnType<typeof rut_tien_tham_lam>}
  */
-function performWithdrawal(amount) {
-  const result = executeGreedyWithdrawal(amount, atmVault);
+function thuc_hien_rut_tien(so_tien) {
+  const ket_qua = rut_tien_tham_lam(so_tien, kho_tien_atm);
 
-  if (result.success) {
-    atmVault = result.updatedVault;
+  // Chỉ ghi đè kho tiền chính thức nếu giải thuật tìm được nghiệm hoàn chỉnh
+  if (ket_qua.thanh_cong) {
+    kho_tien_atm = ket_qua.kho_tien_cap_nhat;
   }
 
-  transactionHistory.unshift({
-    timestamp: new Date(),
-    amount,
-    success: result.success,
-    totalNotes: result.totalNotes,
-    message: result.message,
-    dispenseResult: result.dispenseResult
+  lich_su_giao_dich.unshift({
+    thoi_gian: new Date(),
+    so_tien: so_tien,
+    thanh_cong: ket_qua.thanh_cong,
+    tong_so_to: ket_qua.tong_so_to,
+    thong_bao: ket_qua.thong_bao,
+    ket_qua_xuat_tien: ket_qua.ket_qua_xuat_tien
   });
 
-  if (transactionHistory.length > 8) {
-    transactionHistory.pop();
+  if (lich_su_giao_dich.length > 8) {
+    lich_su_giao_dich.pop();
   }
 
-  return result;
+  return ket_qua;
 }
 
 /**
  * Nạp thêm tiền vào một khay mệnh giá cụ thể.
- * Kiểm tra chặt chẽ số lượng nạp phải là số nguyên dương.
- * @param {number} denominationValue
- * @param {string|number} rawQuantity
- * @returns {{success: boolean, message: string}}
+ * Kiểm tra chặt chẽ số lượng nạp phải là số nguyên dương lớn hơn 0.
+ * @param {number} menh_gia
+ * @param {string|number} gia_tri_nhap
+ * @returns {{thanh_cong: boolean, thong_bao: string}}
  */
-function restockVaultSlot(denominationValue, rawQuantity) {
-  const trimmed = String(rawQuantity).trim();
-  if (!/^\d+$/.test(trimmed)) {
+function nap_tien_vao_khay(menh_gia, gia_tri_nhap) {
+  const chuoi_sach = String(gia_tri_nhap).trim();
+
+  // Kiểm tra định dạng chuỗi chỉ chứa các chữ số nguyên dương
+  if (!/^\d+$/.test(chuoi_sach)) {
     return {
-      success: false,
-      message: 'Lỗi nạp tiền: Số lượng nạp phải là số nguyên dương lớn hơn 0!'
+      thanh_cong: false,
+      thong_bao: 'Lỗi nạp tiền: Số lượng nạp phải là số nguyên dương lớn hơn 0!'
     };
   }
 
-  const quantity = Number(trimmed);
-  if (!Number.isInteger(quantity) || quantity <= 0) {
+  const so_luong_nap = Number(chuoi_sach);
+  if (!Number.isInteger(so_luong_nap) || so_luong_nap <= 0) {
     return {
-      success: false,
-      message: 'Lỗi nạp tiền: Số lượng nạp phải là số nguyên dương lớn hơn 0!'
+      thanh_cong: false,
+      thong_bao: 'Lỗi nạp tiền: Số lượng nạp phải là số nguyên dương lớn hơn 0!'
     };
   }
 
-  const targetSlot = atmVault.find((slot) => slot.value === denominationValue);
-  if (!targetSlot) {
+  const khay_muc_tieu = kho_tien_atm.find((ngan_tien) => ngan_tien.menh_gia === menh_gia);
+  if (!khay_muc_tieu) {
     return {
-      success: false,
-      message: 'Lỗi nạp tiền: Không tìm thấy khay mệnh giá hợp lệ!'
+      thanh_cong: false,
+      thong_bao: 'Lỗi nạp tiền: Không tìm thấy khay mệnh giá hợp lệ!'
     };
   }
 
-  targetSlot.count += quantity;
+  khay_muc_tieu.so_to += so_luong_nap;
   return {
-    success: true,
-    message: `Đã nạp thêm ${quantity} tờ mệnh giá ${formatVND(denominationValue)} vào khay chứa.`
+    thanh_cong: true,
+    thong_bao: `Đã nạp thêm ${so_luong_nap} tờ mệnh giá ${dinh_dang_tien_vnd(menh_gia)} vào khay chứa.`
   };
 }
 
 /**
  * Khôi phục toàn bộ 6 khay tiền về định mức mặc định (50 tờ mỗi loại).
- * @returns {{success: boolean, message: string}}
+ * @returns {{thanh_cong: boolean, thong_bao: string}}
  */
-function resetVault() {
-  atmVault = createDefaultVault();
+function khoi_phuc_kho_mac_dinh() {
+  kho_tien_atm = tao_kho_tien_mac_dinh();
   return {
-    success: true,
-    message: `Đã khôi phục kho tiền về mặc định (${DEFAULT_NOTE_COUNT} tờ/mệnh giá — ${formatVND(calculateTotalVaultMoney(atmVault))}).`
+    thanh_cong: true,
+    thong_bao: `Đã khôi phục kho tiền về mặc định (${SO_TO_MAC_DINH} tờ/mệnh giá — ${dinh_dang_tien_vnd(tinh_tong_tien_kho(kho_tien_atm))}).`
   };
 }
 
 /**
- * Thiết lập nhanh kho tiền theo kịch bản kiểm thử trong báo cáo (800k hoặc 110k).
- * @param {'800k'|'110k'} presetKey
- * @returns {{success: boolean, message: string}}
+ * Thiết lập nhanh kho tiền theo dữ liệu mẫu trong báo cáo (800k hoặc 110k).
+ * @param {'800k'|'110k'} ma_kho_mau
+ * @returns {{thanh_cong: boolean, thong_bao: string}}
  */
-function applyTestVaultPreset(presetKey) {
-  const presets = {
+function ap_dung_kho_mau_kiem_thu(ma_kho_mau) {
+  const danh_sach_mau = {
     '800k': { 500000: 1, 200000: 1, 100000: 1, 50000: 0, 20000: 0, 10000: 0 },
     '110k': { 500000: 0, 200000: 0, 100000: 0, 50000: 1, 20000: 3, 10000: 0 }
   };
-  const selected = presets[presetKey];
-  if (!selected) {
-    return { success: false, message: 'Không tìm thấy cấu hình kho mẫu.' };
+  const cau_hinh_chon = danh_sach_mau[ma_kho_mau];
+  if (!cau_hinh_chon) {
+    return { thanh_cong: false, thong_bao: 'Không tìm thấy cấu hình kho mẫu.' };
   }
 
-  atmVault = DENOMINATION_CONFIG.map((item) => ({
-    value: item.value,
-    count: selected[item.value] || 0,
-    image: item.image
+  kho_tien_atm = CAU_HINH_MENH_GIA.map((muc) => ({
+    menh_gia: muc.menh_gia,
+    so_to: cau_hinh_chon[muc.menh_gia] || 0,
+    anh: muc.anh
   }));
 
   return {
-    success: true,
-    message: `Đã thiết lập kho mẫu (${formatVND(calculateTotalVaultMoney(atmVault))}) để kiểm thử kịch bản trong báo cáo.`
+    thanh_cong: true,
+    thong_bao: `Đã thiết lập kho mẫu (${dinh_dang_tien_vnd(tinh_tong_tien_kho(kho_tien_atm))}) để kiểm thử kịch bản trong báo cáo.`
   };
 }
 
@@ -177,6 +180,6 @@ function applyTestVaultPreset(presetKey) {
  * Lấy danh sách lịch sử giao dịch gần nhất trong phiên làm việc.
  * @returns {Array}
  */
-function getTransactionHistory() {
-  return transactionHistory.slice();
+function lay_lich_su_giao_dich() {
+  return lich_su_giao_dich.slice();
 }
