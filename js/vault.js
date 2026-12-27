@@ -150,6 +150,23 @@ function khoi_phuc_kho_mac_dinh() {
 }
 
 /**
+ * Làm rỗng toàn bộ kho tiền ATM: đặt so_to = 0 cho cả 6 mệnh giá.
+ * Không làm thay đổi tài khoản người dùng hay trạng thái khóa thẻ.
+ * @returns {{thanh_cong: boolean, thong_bao: string}}
+ */
+function lam_rong_kho() {
+  kho_tien_atm = CAU_HINH_MENH_GIA.map((muc) => ({
+    menh_gia: muc.menh_gia,
+    so_to: 0,
+    anh: muc.anh
+  }));
+  return {
+    thanh_cong: true,
+    thong_bao: 'Đã làm rỗng toàn bộ kho tiền ATM (0đ).'
+  };
+}
+
+/**
  * Thiết lập nhanh kho tiền theo dữ liệu mẫu trong báo cáo (800k hoặc 110k).
  * @param {'800k'|'110k'} ma_kho_mau
  * @returns {{thanh_cong: boolean, thong_bao: string}}

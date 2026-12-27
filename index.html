@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Đầu trang: Logo chữ SVG đơn giản & tên Ngân hàng XYZ Demo -->
+  <!-- Thanh đầu trang chung -->
   <header class="bank-topbar">
     <div class="bank-topbar-inner">
       <div class="bank-brand">
@@ -23,14 +23,157 @@
       </div>
 
       <div class="bank-meta">
-        <span class="machine-code">Mã máy: ATM-XYZ-01</span>
+        <div id="header-user-bar" class="header-user-bar hidden">
+          <span id="header-user-name" class="header-user-name">---</span>
+          <span id="header-user-role" class="header-role-badge">NGƯỜI DÙNG</span>
+          <button type="button" id="btn-logout" class="btn-logout">Đăng xuất</button>
+        </div>
         <span id="live-clock" class="live-clock" aria-live="off">--:--:--</span>
       </div>
     </div>
   </header>
 
-  <main class="main-layout">
-    <!-- CỘT TRÁI: KHUNG MÁY ATM TỐI GIẢN MÀU XÁM -->
+  <!-- MÀN HÌNH 1: ĐĂNG NHẬP (HIỂN THỊ ĐẦU TIÊN) -->
+  <section id="man-hinh-dang-nhap" class="login-screen" aria-label="Màn hình đăng nhập ATM">
+    <div class="atm-frame login-frame">
+      <div class="atm-frame-header">
+        <span class="atm-frame-brand">NGÂN HÀNG XYZ DEMO</span>
+        <span class="atm-frame-tag">XÁC THỰC THẺ / PIN</span>
+      </div>
+
+      <!-- Màn hình LCD đăng nhập -->
+      <div class="atm-lcd login-lcd">
+        <div class="lcd-topbar">
+          <span class="lcd-greeting">Đăng nhập hệ thống ATM</span>
+          <span class="lcd-stage-badge">ATM-XYZ-01</span>
+        </div>
+
+        <p class="lcd-prompt">
+          Nhập số thẻ (tài khoản) và mã PIN 6 chữ số để bắt đầu phiên làm việc.
+        </p>
+
+        <div class="login-field">
+          <label for="login-so-the" class="lcd-amount-label">Số thẻ / Tài khoản</label>
+          <input
+            type="text"
+            id="login-so-the"
+            class="login-input"
+            placeholder="Ví dụ: 1001 hoặc 9999"
+            autocomplete="off"
+            inputmode="numeric"
+            aria-label="Số thẻ hoặc mã tài khoản"
+          >
+        </div>
+
+        <div class="login-field">
+          <label for="login-ma-pin" class="lcd-amount-label">Mã PIN (6 chữ số)</label>
+          <div class="pin-input-row">
+            <input
+              type="password"
+              id="login-ma-pin"
+              class="login-input pin-input"
+              placeholder="••••••"
+              maxlength="6"
+              autocomplete="off"
+              inputmode="numeric"
+              aria-label="Mã PIN 6 chữ số"
+            >
+            <button
+              type="button"
+              id="btn-toggle-pin"
+              class="btn-toggle-pin"
+              title="Hiện hoặc ẩn mã PIN"
+              aria-label="Hiện hoặc ẩn mã PIN"
+              aria-pressed="false"
+            >
+              <svg id="icon-pin-eye" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Vùng thông báo trạng thái đăng nhập -->
+        <div id="login-status-box" class="lcd-status status-idle login-status-box" role="status" aria-live="polite">
+          <div class="status-title">Sẵn sàng xác thực</div>
+          <div class="status-detail">
+            Nhập sai mã PIN 3 lần liên tiếp sẽ tự động khóa thẻ để bảo mật.
+          </div>
+        </div>
+      </div>
+
+      <!-- Bàn phím số ảo đăng nhập -->
+      <div class="login-keypad-panel">
+        <div class="keypad-grid login-keypad-grid" role="group" aria-label="Bàn phím số đăng nhập">
+          <button type="button" class="key-btn login-key-btn" data-login-key="1">1</button>
+          <button type="button" class="key-btn login-key-btn" data-login-key="2">2</button>
+          <button type="button" class="key-btn login-key-btn" data-login-key="3">3</button>
+          <button type="button" class="key-btn login-key-btn" data-login-key="4">4</button>
+          <button type="button" class="key-btn login-key-btn" data-login-key="5">5</button>
+          <button type="button" class="key-btn login-key-btn" data-login-key="6">6</button>
+          <button type="button" class="key-btn login-key-btn" data-login-key="7">7</button>
+          <button type="button" class="key-btn login-key-btn" data-login-key="8">8</button>
+          <button type="button" class="key-btn login-key-btn" data-login-key="9">9</button>
+          <button type="button" class="key-btn key-clear" id="btn-login-clear">CLEAR</button>
+          <button type="button" class="key-btn login-key-btn" data-login-key="0">0</button>
+          <button type="button" class="key-btn key-backspace" id="btn-login-backspace">XÓA 1 SỐ</button>
+        </div>
+
+        <button type="button" id="btn-login-submit" class="btn-withdraw btn-login-submit">
+          ĐĂNG NHẬP
+        </button>
+
+        <p class="keyboard-hint login-hint">
+          Hỗ trợ bàn phím máy tính: nhập trực tiếp số, <code>Backspace</code> để xóa, <code>Enter</code> để đăng nhập.
+        </p>
+      </div>
+
+      <!-- Hộp ghi chú Tài khoản demo nhanh (có nút thu gọn / mở rộng) -->
+      <div class="demo-accounts-card">
+        <button
+          type="button"
+          id="btn-toggle-demo-accounts"
+          class="demo-accounts-toggle"
+          aria-expanded="false"
+          aria-controls="demo-accounts-list"
+        >
+          <span>Tài khoản demo nhanh (User &amp; Admin)</span>
+          <span id="demo-accounts-chevron" class="demo-chevron">Mở rộng</span>
+        </button>
+        <div id="demo-accounts-list" class="demo-accounts-list hidden">
+          <div class="demo-account-row">
+            <div>
+              <strong>1001</strong> / PIN: <code>123456</code>
+              <span class="demo-role-tag tag-user">User</span>
+              <div class="demo-account-name">Nguyễn Văn A</div>
+            </div>
+            <button type="button" class="btn-quick-fill" data-fill-card="1001" data-fill-pin="123456">Điền nhanh</button>
+          </div>
+          <div class="demo-account-row">
+            <div>
+              <strong>1002</strong> / PIN: <code>654321</code>
+              <span class="demo-role-tag tag-user">User</span>
+              <div class="demo-account-name">Trần Thị B (dự phòng test)</div>
+            </div>
+            <button type="button" class="btn-quick-fill" data-fill-card="1002" data-fill-pin="654321">Điền nhanh</button>
+          </div>
+          <div class="demo-account-row">
+            <div>
+              <strong>9999</strong> / PIN: <code>999999</code>
+              <span class="demo-role-tag tag-admin">Admin</span>
+              <div class="demo-account-name">Quản trị viên ATM</div>
+            </div>
+            <button type="button" class="btn-quick-fill" data-fill-card="9999" data-fill-pin="999999">Điền nhanh</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MÀN HÌNH 2: ỨNG DỤNG ATM SAU KHI ĐĂNG NHẬP -->
+  <main id="man-hinh-ung-dung" class="main-layout hidden">
+    <!-- CỘT TRÁI: KHUNG MÁY ATM (USER & ADMIN ĐỀU DÙNG ĐƯỢC) -->
     <section class="atm-machine-panel" aria-label="Máy rút tiền tự động ATM">
       <div class="atm-frame">
         <div class="atm-frame-header">
@@ -38,10 +181,10 @@
           <span class="atm-frame-tag">MÁY RÚT TIỀN TỰ ĐỘNG</span>
         </div>
 
-        <!-- 1. MÀN HÌNH LCD Ở TRÊN (CHỮ TRẮNG TRÊN NỀN XANH ĐEN) -->
+        <!-- 1. MÀN HÌNH LCD Ở TRÊN -->
         <div class="atm-lcd">
           <div class="lcd-topbar">
-            <span class="lcd-greeting">Chào mừng Quý khách!</span>
+            <span id="lcd-greeting-user" class="lcd-greeting">Chào mừng Quý khách!</span>
             <span id="lcd-stage-badge" class="lcd-stage-badge">Chào mừng</span>
           </div>
 
@@ -69,19 +212,20 @@
             </div>
           </div>
 
-          <!-- Nút rút nhanh (chỉ điền số tiền, chưa rút) -->
+          <!-- Lưới 6 nút rút nhanh (3 cột × 2 hàng) -->
           <div class="quick-amounts-section">
-            <span class="quick-label">Chọn nhanh mệnh giá:</span>
+            <span class="quick-label">Chọn nhanh số tiền:</span>
             <div class="quick-amounts-grid" role="group" aria-label="Nút rút nhanh">
               <button type="button" class="quick-btn" data-amount="100000">100.000đ</button>
               <button type="button" class="quick-btn" data-amount="200000">200.000đ</button>
               <button type="button" class="quick-btn" data-amount="500000">500.000đ</button>
               <button type="button" class="quick-btn" data-amount="1000000">1.000.000đ</button>
               <button type="button" class="quick-btn" data-amount="2000000">2.000.000đ</button>
+              <button type="button" class="quick-btn" data-amount="5000000">5.000.000đ</button>
             </div>
           </div>
 
-          <!-- Khu vực hiển thị trạng thái LCD: Chào mừng / Nhập tiền / Đang xử lý / Kết quả -->
+          <!-- Thông báo trạng thái LCD -->
           <div id="atm-status-box" class="lcd-status status-idle" role="status" aria-live="polite">
             <div class="status-title">Trạng thái: Sẵn sàng giao dịch</div>
             <div class="status-detail">
@@ -110,7 +254,6 @@
           </div>
 
           <div class="console-right">
-            <!-- Khe thẻ (hình minh họa phần cứng ATM) -->
             <div class="card-slot-illustration" aria-label="Khe thẻ minh họa">
               <div class="card-slot-header">
                 <span class="card-slot-title">KHE THẺ (MINH HỌA)</span>
@@ -148,18 +291,36 @@
       </div>
     </section>
 
-    <!-- CỘT PHẢI: QUẢN LÝ KHO TIỀN & KIỂM THỬ -->
-    <div class="backoffice-column">
-      <!-- BẢNG QUẢN LÝ KHO TIỀN -->
-      <section class="panel-card" aria-label="Bảng quản lý kho tiền">
+    <!-- CỘT PHẢI: CHỈ HIỂN THỊ CHO ADMIN (ẨN HOÀN TOÀN VỚI USER) -->
+    <div id="khu-vuc-quan-tri" class="backoffice-column hidden">
+      <!-- Thanh chuyển tab quản trị -->
+      <nav class="admin-tabs" role="tablist" aria-label="Chức năng quản trị viên">
+        <button type="button" class="admin-tab-btn active" role="tab" aria-selected="true" data-admin-tab="kho-tien">
+          Quản lý kho tiền
+        </button>
+        <button type="button" class="admin-tab-btn" role="tab" aria-selected="false" data-admin-tab="tai-khoan">
+          Quản lý tài khoản
+        </button>
+        <button type="button" class="admin-tab-btn" role="tab" aria-selected="false" data-admin-tab="kiem-thu">
+          Kiểm thử giải thuật
+        </button>
+      </nav>
+
+      <!-- TAB 1: QUẢN LÝ KHO TIỀN -->
+      <section id="tab-kho-tien" class="panel-card admin-tab-panel" role="tabpanel" aria-label="Bảng quản lý kho tiền">
         <div class="panel-header">
           <div>
             <h2 class="panel-title">QUẢN LÝ KHO TIỀN</h2>
             <p class="panel-subtitle">Theo dõi 6 mệnh giá tồn quỹ và nạp thêm tiền vào từng khay</p>
           </div>
-          <button type="button" id="btn-reset-vault" class="btn-reset">
-            KHÔI PHỤC MẶC ĐỊNH (RESET)
-          </button>
+          <div class="vault-actions-group">
+            <button type="button" id="btn-reset-vault" class="btn-reset">
+              KHÔI PHỤC MẶC ĐỊNH (RESET)
+            </button>
+            <button type="button" id="btn-empty-vault" class="btn-empty-vault">
+              LÀM RỖNG KHO
+            </button>
+          </div>
         </div>
 
         <div class="vault-summary-cards">
@@ -200,8 +361,38 @@
         </div>
       </section>
 
-      <!-- BẢNG KIỂM THỬ 5 KỊCH BẢN -->
-      <section class="panel-card" aria-label="Kiểm thử giải thuật">
+      <!-- TAB 2: QUẢN LÝ TÀI KHOẢN -->
+      <section id="tab-tai-khoan" class="panel-card admin-tab-panel hidden" role="tabpanel" aria-label="Bảng quản lý tài khoản">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">QUẢN LÝ TÀI KHOẢN</h2>
+            <p class="panel-subtitle">Theo dõi trạng thái hoạt động, số lần nhập sai PIN và mở khóa thẻ bị khóa</p>
+          </div>
+        </div>
+
+        <div id="account-status-message" class="vault-feedback hidden" role="status" aria-live="polite"></div>
+
+        <div class="table-responsive">
+          <table class="vault-table account-table">
+            <thead>
+              <tr>
+                <th>Số thẻ</th>
+                <th>Tên hiển thị</th>
+                <th>Quyền</th>
+                <th>Số lần sai</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="account-table-body">
+              <!-- Kết xuất động bởi js/ui.js -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: KIỂM THỬ GIẢI THUẬT (5 KỊCH BẢN) -->
+      <section id="tab-kiem-thu" class="panel-card admin-tab-panel hidden" role="tabpanel" aria-label="Kiểm thử giải thuật">
         <div class="panel-header">
           <div>
             <h2 class="panel-title">KIỂM THỬ GIẢI THUẬT (5 KỊCH BẢN)</h2>
@@ -247,6 +438,7 @@
 
   <script src="js/algorithm.js"></script>
   <script src="js/vault.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/tests.js"></script>
 </body>

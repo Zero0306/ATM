@@ -765,6 +765,7 @@ body {
 }
 
 .btn-reset,
+.btn-empty-vault,
 .btn-test,
 .btn-preset {
   appearance: none;
@@ -786,6 +787,17 @@ body {
 
 .btn-reset:hover {
   background-color: #E0A400;
+}
+
+.btn-empty-vault {
+  background-color: var(--danger);
+  color: var(--white);
+  border: 1px solid #B63333;
+  border-bottom: 3px solid #8E2525;
+}
+
+.btn-empty-vault:hover {
+  background-color: #C23838;
 }
 
 .btn-test {
@@ -811,12 +823,14 @@ body {
 }
 
 .btn-reset:active,
+.btn-empty-vault:active,
 .btn-test:active,
 .btn-preset:active {
   transform: translateY(2px);
   border-bottom-width: 1px;
 }
 
+.vault-actions-group,
 .test-actions-group {
   display: flex;
   align-items: center;
@@ -1044,11 +1058,422 @@ body {
   border: 1px solid var(--danger-border);
 }
 
+/* ===== TIỆN ÍCH ẨN / HIỆN ===== */
+.hidden {
+  display: none !important;
+}
+
+/* ===== HEADER USER BAR & ĐĂNG XUẤT ===== */
+.header-user-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 4px 12px;
+  border-radius: 999px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-soft);
+}
+
+.header-user-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.header-role-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.header-role-badge.role-user {
+  background-color: var(--success-bg);
+  color: #266A47;
+  border: 1px solid var(--success-border);
+}
+
+.header-role-badge.role-admin {
+  background-color: #FFF8E1;
+  color: #8D6600;
+  border: 1px solid #E9C44C;
+}
+
+.btn-logout {
+  appearance: none;
+  border: 1px solid #D07D7D;
+  background-color: var(--white);
+  color: var(--danger);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-logout:hover {
+  background-color: var(--danger);
+  color: var(--white);
+}
+
+/* ===== MÀN HÌNH ĐĂNG NHẬP ATM ===== */
+.login-screen {
+  min-height: calc(100vh - 82px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px 32px;
+}
+
+.login-frame {
+  width: 100%;
+  max-width: 470px;
+}
+
+.login-lcd {
+  background: linear-gradient(180deg, #0f172a 0%, #132a3e 100%);
+  padding: 16px;
+}
+
+.login-field {
+  margin-bottom: 10px;
+}
+
+.login-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1.5px solid #2D516C;
+  background-color: #0b1826;
+  color: var(--white);
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 1.08rem;
+  font-weight: 700;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.login-input::placeholder {
+  color: #6B889E;
+  font-weight: 500;
+}
+
+.login-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(245, 179, 1, 0.25);
+}
+
+.pin-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.pin-input {
+  letter-spacing: 5px;
+  font-size: 1.2rem;
+}
+
+.btn-toggle-pin {
+  appearance: none;
+  flex-shrink: 0;
+  width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1.5px solid #2D516C;
+  background-color: #163147;
+  color: #DCE8F2;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-toggle-pin:hover {
+  background-color: #204561;
+  border-color: var(--accent);
+  color: var(--white);
+}
+
+.login-status-box {
+  margin-top: 10px;
+}
+
+.lcd-status.status-warning {
+  border-left-color: var(--accent);
+  background-color: #4A380E;
+}
+
+.lcd-status.status-warning .status-title {
+  color: #FFE082;
+}
+
+.status-lock-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: #FCA5A5;
+}
+
+.login-keypad-panel {
+  margin-top: 12px;
+  background-color: var(--atm-gray-mid);
+  border: 1px solid var(--atm-gray-dark);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.login-keypad-grid .key-btn {
+  padding: 10px 6px;
+}
+
+.key-btn.key-backspace {
+  background-color: var(--accent);
+  border-color: #D19900;
+  border-bottom-color: #A67900;
+  color: var(--text-main);
+  font-size: 0.72rem;
+}
+
+.key-btn.key-backspace:hover {
+  background-color: #E0A400;
+}
+
+.btn-login-submit {
+  margin-top: 10px;
+  padding: 12px;
+  font-size: 0.98rem;
+}
+
+.login-hint {
+  margin-top: 8px;
+  text-align: center;
+}
+
+/* Hộp ghi chú Tài khoản demo nhanh (có thu gọn / mở rộng) */
+.demo-accounts-card {
+  margin-top: 12px;
+  background-color: var(--white);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.demo-accounts-toggle {
+  width: 100%;
+  appearance: none;
+  border: none;
+  background-color: #EDF6F0;
+  color: var(--text-main);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.demo-accounts-toggle:hover {
+  background-color: #E1EFE6;
+}
+
+.demo-chevron {
+  font-size: 0.74rem;
+  color: var(--primary-hover);
+  font-weight: 700;
+}
+
+.demo-accounts-list {
+  padding: 8px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.demo-account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-soft);
+  font-size: 0.8rem;
+}
+
+.demo-account-name {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.demo-role-tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.demo-role-tag.tag-user {
+  background-color: var(--success-bg);
+  color: #266A47;
+  border: 1px solid var(--success-border);
+}
+
+.demo-role-tag.tag-admin {
+  background-color: #FFF8E1;
+  color: #8D6600;
+  border: 1px solid #E9C44C;
+}
+
+.btn-quick-fill {
+  appearance: none;
+  border: 1px solid var(--primary);
+  background-color: var(--white);
+  color: var(--primary-hover);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-quick-fill:hover {
+  background-color: var(--primary);
+  color: var(--white);
+}
+
+/* ===== CHẾ ĐỘ USER (CHỈ HIỆN MÁY ATM Ở GIỮA) ===== */
+.main-layout.che-do-user {
+  grid-template-columns: minmax(380px, 520px);
+  justify-content: center;
+}
+
+/* ===== TAB QUẢN TRỊ ADMIN ===== */
+.admin-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background-color: var(--white);
+  padding: 7px;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+  box-shadow: 0 2px 8px rgba(43, 43, 43, 0.04);
+}
+
+.admin-tab-btn {
+  flex: 1;
+  min-width: 140px;
+  appearance: none;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--text-muted);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-tab-btn:hover {
+  background-color: var(--bg-page);
+  color: var(--text-main);
+}
+
+.admin-tab-btn.active {
+  background-color: var(--primary);
+  color: var(--white);
+  border-color: var(--primary-hover);
+}
+
+/* ===== BẢNG QUẢN LÝ TÀI KHOẢN ===== */
+.account-status-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.account-status-badge.active {
+  background-color: var(--success-bg);
+  color: #266A47;
+  border: 1px solid var(--success-border);
+}
+
+.account-status-badge.locked {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+}
+
+.btn-unlock {
+  appearance: none;
+  border: 1px solid #C89600;
+  border-bottom: 2px solid #9E7700;
+  background-color: var(--accent);
+  color: var(--text-main);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-unlock:hover {
+  background-color: #E0A400;
+}
+
+.account-action-none {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 1140px) {
   .main-layout {
     grid-template-columns: 1fr;
     padding: 16px;
+  }
+
+  .main-layout.che-do-user {
+    grid-template-columns: minmax(0, 520px);
+  }
+}
+
+@media (max-width: 640px) {
+  .bank-topbar-inner {
+    padding: 10px 14px;
+  }
+
+  .header-user-bar {
+    flex-wrap: wrap;
+    border-radius: 10px;
+    padding: 6px 10px;
+  }
+
+  .admin-tab-btn {
+    min-width: 100%;
   }
 }
 
